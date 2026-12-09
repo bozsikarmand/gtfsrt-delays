@@ -1,0 +1,7 @@
+*.db
+*.db-shm
+*.db-wal
+/gtfsrt-delays
+cover.out
+.env
+CLAUDE.md
