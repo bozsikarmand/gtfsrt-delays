@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/MobilityData/gtfs-realtime-bindings/golang/gtfs"
@@ -100,7 +101,7 @@ func compareWithBindings(t *testing.T, b []byte) {
 					ai++
 					var routes []string
 					for _, ie := range a.GetInformedEntity() {
-						if ie.RouteId != nil {
+						if ie.RouteId != nil && !slices.Contains(routes, ie.GetRouteId()) {
 							routes = append(routes, ie.GetRouteId())
 						}
 					}

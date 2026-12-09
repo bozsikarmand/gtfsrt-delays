@@ -404,9 +404,9 @@ func decodeAlert(b []byte, lang string) (*Alert, error) {
 		}
 		var err error
 		switch f.num {
-		case 5: // EntitySelector
+		case 5: // EntitySelector; BKK sends one per stop, so a route can repeat
 			err = eachField(f.b, func(ef field) error {
-				if ef.num == 2 && ef.wire == wireBytes {
+				if ef.num == 2 && ef.wire == wireBytes && !slices.Contains(a.Routes, string(ef.b)) {
 					a.Routes = append(a.Routes, string(ef.b))
 				}
 				return nil

@@ -252,7 +252,6 @@
   },
   {
    "routes": [
-    "3010",
     "3010"
    ],
    "header": "Budafoki út / Dombóvári út megálló akadálymentesen nem érhető el"
@@ -260,22 +259,6 @@
   {
    "routes": [
     "3470",
-    "3470",
-    "3470",
-    "3470",
-    "3470",
-    "3470",
-    "3470",
-    "3470",
-    "3470",
-    "3490",
-    "3490",
-    "3490",
-    "3490",
-    "3490",
-    "3490",
-    "3490",
-    "3490",
     "3490"
    ],
    "header": "nem közlekedik a Szent Gellért tér - Műegyetem M és a Deák Ferenc tér M között"

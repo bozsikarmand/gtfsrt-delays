@@ -142,6 +142,7 @@ func TestVehiclePositionAndAlert(t *testing.T) {
 	tr := func(text, lang string) msg { return msg(nil).bytes(1, msg(nil).str(1, text).str(2, lang)) }
 	header := tr("Detour", "en").bytes(1, msg(nil).str(1, "Terelés").str(2, "hu"))
 	alert := msg(nil).bytes(5, msg(nil).str(2, "R1")).bytes(5, msg(nil).str(5, "STOP")).bytes(5, msg(nil).str(2, "R2")).
+		bytes(5, msg(nil).str(2, "R1").str(5, "STOP2")). // the same route again, for another stop
 		bytes(10, header).bytes(11, tr("only English", "en"))
 	_, vps, als, _ := collect(t, feedOf(1, msg(nil).bytes(4, vp), msg(nil).bytes(4, noPos), msg(nil).bytes(5, alert)))
 	if len(vps) != 1 {
