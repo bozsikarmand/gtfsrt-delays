@@ -19,6 +19,23 @@ docker run -p 8080:8080 -v gtfsrt:/data -e GTFSRT_API_KEY=... \
   gtfsrt-delays
 ```
 
+## Kipróbálás API-kulcs nélkül
+
+A repóban lévő fixture-ök (négy budapesti vonal) kiválthatják az élő feedeket:
+
+```bash
+go build -o gtfsrt-delays ./cmd/gtfsrt-delays
+python3 -m http.server 8765 --directory testdata/rt &
+./gtfsrt-delays -db demo.db -static testdata/gtfs-mini \
+  -trip-updates http://localhost:8765/trip_updates.pb \
+  -vehicle-positions http://localhost:8765/vehicle_positions.pb \
+  -alerts http://localhost:8765/alerts.pb
+```
+
+Az első percet a következő percfordulón tárolja; utána a `curl localhost:8080/api/v1/now` kiírja
+a négy vonalat, mindegyiknél két, a menetrendből kiszámolt késéssel. A későbbi percek ugyanazt
+a feed-időbélyeget látják, ezért ismétlésként kerülnek a naplóba.
+
 ## Miért port
 
 A Worker a Cloudflare ingyenes csomagján fut: futásonként 10 ms CPU, nincs memória két futás
@@ -64,7 +81,7 @@ Minden kapcsolónak van környezeti változója.
 | `-trip-updates` | `GTFSRT_TRIP_UPDATES_URL` | | feed URL; a `{key}` helyére a `GTFSRT_API_KEY` kerül |
 | `-vehicle-positions` | `GTFSRT_VEHICLE_POSITIONS_URL` | | |
 | `-alerts` | `GTFSRT_ALERTS_URL` | | |
-| `-static` | `GTFSRT_STATIC_URL` | | GTFS zip; nélküle a menetrendi idő nélküli járatok kimaradnak |
+| `-static` | `GTFSRT_STATIC_URL` | | GTFS zip URL, helyi zip vagy könyvtár; nélküle a menetrendi idő nélküli járatok kimaradnak |
 | `-db` | `GTFSRT_DB` | `gtfsrt.db` | |
 | `-listen` | `GTFSRT_LISTEN` | `:8080` | üresen az API ki van kapcsolva |
 | `-tz` | `GTFSRT_TZ` | `Europe/Budapest` | a szolgáltató időzónája |

@@ -48,7 +48,7 @@ func run() error {
 		tuURL      = flag.String("trip-updates", env("GTFSRT_TRIP_UPDATES_URL", ""), "TripUpdates feed URL ({key} is replaced by GTFSRT_API_KEY)")
 		vpURL      = flag.String("vehicle-positions", env("GTFSRT_VEHICLE_POSITIONS_URL", ""), "VehiclePositions feed URL")
 		alURL      = flag.String("alerts", env("GTFSRT_ALERTS_URL", ""), "Alerts feed URL")
-		staticURL  = flag.String("static", env("GTFSRT_STATIC_URL", ""), "static GTFS zip URL; empty disables the timetable lookup")
+		staticURL  = flag.String("static", env("GTFSRT_STATIC_URL", ""), "static GTFS: zip URL, local zip or directory; empty disables the timetable lookup")
 		tz         = flag.String("tz", env("GTFSRT_TZ", "Europe/Budapest"), "agency time zone")
 		lang       = flag.String("lang", env("GTFSRT_LANG", "hu"), "preferred alert language")
 		staticHour = flag.Int("static-hour", 3, "local hour of the daily static reload")

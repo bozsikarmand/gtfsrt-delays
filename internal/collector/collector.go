@@ -9,6 +9,8 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"os"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -261,40 +263,59 @@ func ServiceDates(now time.Time, loc *time.Location) []string {
 	}
 }
 
-// LoadStatic downloads the GTFS zip and builds an index for the service dates
-// around now.
+// LoadStatic builds the timetable index for the service dates around now. The
+// source is a GTFS zip URL, a local zip file or a directory of GTFS text files.
 func (c *Collector) LoadStatic(ctx context.Context, client *http.Client, now time.Time) error {
-	if c.cfg.StaticURL == "" {
+	src := c.cfg.StaticURL
+	if src == "" {
 		return nil
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.cfg.StaticURL, nil)
-	if err != nil {
-		return err
-	}
-	resp, err := client.Do(req)
-	if err != nil {
-		c.metrics.StaticLoads.WithLabelValues("error").Inc()
-		return fmt.Errorf("static download: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		c.metrics.StaticLoads.WithLabelValues("error").Inc()
-		return fmt.Errorf("static download: HTTP %d", resp.StatusCode)
-	}
-	data, err := io.ReadAll(io.LimitReader(resp.Body, 512<<20))
-	if err != nil {
-		c.metrics.StaticLoads.WithLabelValues("error").Inc()
-		return fmt.Errorf("static download: %w", err)
-	}
-	ix, err := static.LoadZip(data, ServiceDates(now, c.cfg.Location))
+	ix, size, err := c.readStatic(ctx, client, src, ServiceDates(now, c.cfg.Location))
 	if err != nil {
 		c.metrics.StaticLoads.WithLabelValues("error").Inc()
 		return err
 	}
 	c.SetStatic(ix)
 	c.metrics.StaticLoads.WithLabelValues("ok").Inc()
-	c.log.Info("static timetable loaded", "trips", ix.Trips(), "dates", ix.Dates, "zip_bytes", len(data))
+	c.log.Info("static timetable loaded", "trips", ix.Trips(), "dates", ix.Dates, "bytes", size)
 	return nil
+}
+
+func (c *Collector) readStatic(ctx context.Context, client *http.Client, src string, dates []string) (*static.Index, int, error) {
+	if !strings.HasPrefix(src, "http://") && !strings.HasPrefix(src, "https://") {
+		fi, err := os.Stat(src)
+		if err != nil {
+			return nil, 0, fmt.Errorf("static: %w", err)
+		}
+		if fi.IsDir() {
+			ix, err := static.LoadDir(src, dates)
+			return ix, 0, err
+		}
+		data, err := os.ReadFile(src)
+		if err != nil {
+			return nil, 0, fmt.Errorf("static: %w", err)
+		}
+		ix, err := static.LoadZip(data, dates)
+		return ix, len(data), err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, src, nil)
+	if err != nil {
+		return nil, 0, err
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, 0, fmt.Errorf("static download: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, 0, fmt.Errorf("static download: HTTP %d", resp.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 512<<20))
+	if err != nil {
+		return nil, 0, fmt.Errorf("static download: %w", err)
+	}
+	ix, err := static.LoadZip(data, dates)
+	return ix, len(data), err
 }
 
 // RunStatic reloads the static timetable every day at the given local hour, and

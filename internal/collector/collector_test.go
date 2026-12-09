@@ -219,3 +219,23 @@ func TestServiceDates(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+func TestLoadStaticSources(t *testing.T) {
+	broken := false
+	c, _, m := setup(t, &broken)
+	now := time.Now()
+	c.cfg.StaticURL = "../../testdata/gtfs-mini"
+	if err := c.LoadStatic(context.Background(), http.DefaultClient, now); err != nil {
+		t.Fatalf("directory: %v", err)
+	}
+	if c.static.Load().Trips() == 0 {
+		t.Error("no trips from the directory")
+	}
+	c.cfg.StaticURL = "../../testdata/missing.zip"
+	if err := c.LoadStatic(context.Background(), http.DefaultClient, now); err == nil {
+		t.Error("missing file must fail")
+	}
+	if got := testutil.ToFloat64(m.StaticLoads.WithLabelValues("error")); got != 1 {
+		t.Errorf("error loads = %v", got)
+	}
+}

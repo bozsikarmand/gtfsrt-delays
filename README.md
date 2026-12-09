@@ -18,6 +18,23 @@ docker run -p 8080:8080 -v gtfsrt:/data -e GTFSRT_API_KEY=... \
   gtfsrt-delays
 ```
 
+## Try it without an API key
+
+The committed fixtures (four Budapest routes) can stand in for the live feeds:
+
+```bash
+go build -o gtfsrt-delays ./cmd/gtfsrt-delays
+python3 -m http.server 8765 --directory testdata/rt &
+./gtfsrt-delays -db demo.db -static testdata/gtfs-mini \
+  -trip-updates http://localhost:8765/trip_updates.pb \
+  -vehicle-positions http://localhost:8765/vehicle_positions.pb \
+  -alerts http://localhost:8765/alerts.pb
+```
+
+The first minute is stored at the next full minute; then `curl localhost:8080/api/v1/now` lists
+the four routes, two delays of each worked out from the timetable. Later minutes see the same
+feed timestamps and are logged as duplicates.
+
 ## Why a port
 
 The Worker runs on the Cloudflare free tier: 10 ms of CPU per run, no memory between runs, and
@@ -61,7 +78,7 @@ Every flag has an environment variable.
 | `-trip-updates` | `GTFSRT_TRIP_UPDATES_URL` | | feed URL; `{key}` is replaced by `GTFSRT_API_KEY` |
 | `-vehicle-positions` | `GTFSRT_VEHICLE_POSITIONS_URL` | | |
 | `-alerts` | `GTFSRT_ALERTS_URL` | | |
-| `-static` | `GTFSRT_STATIC_URL` | | GTFS zip; without it, trips without a scheduled time are skipped |
+| `-static` | `GTFSRT_STATIC_URL` | | GTFS zip URL, local zip or directory; without it, trips without a scheduled time are skipped |
 | `-db` | `GTFSRT_DB` | `gtfsrt.db` | |
 | `-listen` | `GTFSRT_LISTEN` | `:8080` | empty disables the API |
 | `-tz` | `GTFSRT_TZ` | `Europe/Budapest` | agency time zone |
