@@ -7,7 +7,7 @@
 A Go service that downloads GTFS Realtime feeds every minute and records how late each route
 runs. It stores per-minute and per-hour statistics in SQLite and serves them over HTTP, with
 Prometheus metrics. It is a port of the collector of
-[budapest-transit-delays-v3](https://gitlab.com/bozsikarmand/budapest-transit-delays-v3), which
+[budapest-transit-delays-v3](https://github.com/bozsikarmand/budapest-transit-delays-v3), which
 runs as a Cloudflare Worker; tests check that both give the same numbers on the same feeds.
 
 ```bash
@@ -17,6 +17,12 @@ docker run -p 8080:8080 -v gtfsrt:/data -e GTFSRT_API_KEY=... \
   -e GTFSRT_STATIC_URL=https://go.bkk.hu/api/static/v1/public-gtfs/budapest_gtfs.zip \
   gtfsrt-delays
 ```
+
+## Requirements
+
+- Go 1.27 or later (see `go.mod`)
+- Python 3, for the fixture server in the demo below
+- Node.js 22+, only for the parity tests in `tools/parity`
 
 ## Try it without an API key
 

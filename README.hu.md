@@ -19,6 +19,12 @@ docker run -p 8080:8080 -v gtfsrt:/data -e GTFSRT_API_KEY=... \
   gtfsrt-delays
 ```
 
+## Követelmények
+
+- Go 1.27 vagy újabb (lásd `go.mod`)
+- Python 3, a lenti demó fixture-szerveréhez
+- Node.js 22+, csak a `tools/parity` egyezésvizsgálatához
+
 ## Kipróbálás API-kulcs nélkül
 
 A repóban lévő fixture-ök (négy budapesti vonal) kiválthatják az élő feedeket:
