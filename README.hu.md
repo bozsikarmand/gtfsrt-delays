@@ -112,7 +112,7 @@ A késések másodpercben értendők.
 
 ## Tesztek
 
-- **Paritás a TypeScript-gyűjtővel.** A [`tools/parity/golden.mts`](tools/parity/golden.mts)
+- **Egyezés a TypeScript-gyűjtővel.** A [`tools/parity/golden.mts`](tools/parity/golden.mts)
   ugyanazokon a feedeken futtatja a Worker dekóderét, aggregátorát és menetrendi feloldóját, és
   kiírja az eredményüket. A Go-teszt összeveti vonalanként a statisztikákat, a megállólistákat,
   a menetrendre váró járatokat és azok feloldott késését, valamint a riasztásokat. A teszt
@@ -156,7 +156,7 @@ a letöltés. A memóriahasználat a 69 MB-os menetrend-zip betöltése alatt kb
 
 ```bash
 go test -race ./...
-GTFSRT_PARITY_DIR=/út/a/pillanatképhez go test ./internal/...   # teljes méretű paritás- és binding-ellenőrzés
+GTFSRT_PARITY_DIR=/út/a/pillanatképhez go test ./internal/...   # teljes méretű egyezés- és binding-ellenőrzés
 go test ./internal/gtfsrt/ -run '^$' -bench .
 ```
 
