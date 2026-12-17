@@ -21,7 +21,7 @@ docker run -p 8080:8080 -v gtfsrt:/data -e GTFSRT_API_KEY=... \
 
 ## Követelmények
 
-- Go 1.27 vagy újabb (lásd `go.mod`)
+- Go 1.27.5 vagy újabb (lásd `go.mod`)
 - Python 3, a lenti demó fixture-szerveréhez
 - Node.js 22+, csak a `tools/parity` egyezésvizsgálatához
 

@@ -20,7 +20,7 @@ docker run -p 8080:8080 -v gtfsrt:/data -e GTFSRT_API_KEY=... \
 
 ## Requirements
 
-- Go 1.27 or later (see `go.mod`)
+- Go 1.27.5 or later (see `go.mod`)
 - Python 3, for the fixture server in the demo below
 - Node.js 22+, only for the parity tests in `tools/parity`
 
