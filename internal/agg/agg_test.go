@@ -104,3 +104,26 @@ func TestHourStops(t *testing.T) {
 		t.Errorf("stops %+v", got)
 	}
 }
+
+func TestFeedDelaysOutsideTheWindowAreDropped(t *testing.T) {
+	m := NewMinute()
+	stop := gtfsrt.StopDelay{StopID: "S1", Delay: 15634}
+	m.AddTripUpdate(tu("A_1", "", -300))
+	m.AddTripUpdate(tu("A_2", "", 10800))
+	m.AddTripUpdate(tu("A_3", "", -301))
+	m.AddTripUpdate(tu("A_4", "", 10801, stop))
+	m.AddTripUpdate(tu("B_1", "", 15634, stop))
+
+	if got := m.Lines()["A"]; got != (Stats{N: 2, Avg: 5250, Med: 10800, P90: 10800, Max: 10800, Late: 1}) {
+		t.Errorf("A = %+v", got)
+	}
+	if _, ok := m.Lines()["B"]; ok {
+		t.Error("B has only a dropped delay and must not be a line")
+	}
+	if len(m.TopStops()) != 0 {
+		t.Errorf("stops of dropped trips kept: %+v", m.TopStops())
+	}
+	if m.TripUpdates != 2 || len(m.Pending()) != 0 {
+		t.Errorf("trip updates %d, pending %d", m.TripUpdates, len(m.Pending()))
+	}
+}

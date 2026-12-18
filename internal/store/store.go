@@ -86,7 +86,8 @@ func (s *Store) SaveMinute(ctx context.Context, minute time.Time, fetches []feed
 	return tx.Commit()
 }
 
-// SaveHour writes a finished hour.
+// SaveHour writes an hour and replaces everything stored for it, so that the
+// network row is always the sum of the route rows, also after a restart.
 func (s *Store) SaveHour(ctx context.Context, h agg.HourResult) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -94,6 +95,9 @@ func (s *Store) SaveHour(ctx context.Context, h agg.HourResult) error {
 	}
 	defer tx.Rollback() //nolint:errcheck // no-op after commit
 	hour := h.Start.Unix()
+	if _, err := tx.ExecContext(ctx, `DELETE FROM line_hour WHERE hour = ?`, hour); err != nil {
+		return err
+	}
 	for route, l := range h.Lines {
 		var stops any
 		if len(l.Stops) > 0 {

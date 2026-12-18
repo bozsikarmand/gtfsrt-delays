@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"github.com/bozsikarmand/gtfsrt-delays/internal/gtfsrt"
+	"github.com/bozsikarmand/gtfsrt-delays/internal/static"
 )
 
 const (
@@ -107,6 +108,8 @@ func (m *Minute) line(route string) *line {
 }
 
 // AddTripUpdate adds a trip update; trips without a delay go to the pending list.
+// Delays outside [static.MinDelay, static.MaxDelay] are dropped, as they are for
+// trips looked up in the timetable.
 func (m *Minute) AddTripUpdate(tu *gtfsrt.TripUpdate) {
 	route := gtfsrt.RouteOf(tu.TripID, tu.RouteID)
 	if route == "" {
@@ -116,6 +119,9 @@ func (m *Minute) AddTripUpdate(tu *gtfsrt.TripUpdate) {
 		if tu.Pending != nil && tu.StartDate != "" {
 			m.pending = append(m.pending, PendingTrip{TripID: tu.TripID, Route: route, StartDate: tu.StartDate, Pending: *tu.Pending})
 		}
+		return
+	}
+	if tu.Delay < static.MinDelay || tu.Delay > static.MaxDelay {
 		return
 	}
 	l := m.line(route)

@@ -18,7 +18,8 @@ import (
 	"time"
 )
 
-// Delays outside this range are treated as failed matches.
+// Delays outside this range are treated as errors and dropped, whether they come
+// from the timetable or from the feed.
 const (
 	MinDelay = -300
 	MaxDelay = 3 * 3600
